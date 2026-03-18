@@ -1,0 +1,62 @@
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://127.0.0.1:3306/rec_db?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8
+    username: root
+    password: 123456
+  data:
+    mongodb:
+      uri: mongodb://root:123456@127.0.0.1:27017/rec_db?authSource=admin&authMechanism=SCRAM-SHA-1
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      password:
+      database: 1
+  kafka:
+    bootstrap-servers: 127.0.0.1:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: 1
+      retries: 3
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      group-id: rec-behavior-consumer-group
+      auto-offset-reset: earliest
+      enable-auto-commit: true
+
+mybatis-plus:
+  typeAliasesPackage: com.rec.rec.domain.DO
+  mapper-locations: classpath:mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+# JWT 配置
+rec:
+  jwt:
+    secret: rec-system-jwt-secret-key-must-be-at-least-32-bytes
+    expiration: 86400000
+  # LLM 服务地址（对接 ruoyi-rag 或其他 LLM 服务）
+  llm:
+    url: http://127.0.0.1:9999
+
+# OpenFeign 超时配置
+feign:
+  client:
+    config:
+      default:
+        connect-timeout: 5000
+        read-timeout: 30000
+
+# SpringDoc OpenAPI
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    com.rec: debug
+    org.springframework.kafka: warn

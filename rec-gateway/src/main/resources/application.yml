@@ -1,0 +1,53 @@
+spring:
+  cloud:
+    gateway:
+      # 开启基于服务发现的路由
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        # 认证服务路由
+        - id: rec-auth
+          uri: lb://rec-auth
+          predicates:
+            - Path=/auth/**
+          filters:
+            - StripPrefix=0
+
+        # 推荐算法服务路由
+        - id: rec-rec
+          uri: lb://rec-rec
+          predicates:
+            - Path=/rec/**
+          filters:
+            - StripPrefix=0
+
+      # 全局跨域配置
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+            allowCredentials: true
+
+# SpringDoc 聚合（网关层聚合各服务 API 文档）
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: 认证服务
+        url: /auth/v3/api-docs
+      - name: 推荐服务
+        url: /rec/v3/api-docs
+
+logging:
+  level:
+    com.rec: debug
+    org.springframework.cloud.gateway: info
