@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 import java.io.Serializable;
 
 /**
- * 推荐结果条目（嵌入在 ContentMeetingRecDoc / StreamMeetingRecDoc 中）
+ * 推荐结果条目（嵌入在 ContentProductRecDoc / StreamProductRecDoc 中）
  */
 @Data
 @AllArgsConstructor
@@ -18,8 +18,8 @@ public class RecommendationDoc implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @Schema(description = "推荐的会议ID")
-    private Integer meetingId;
+    @Schema(description = "推荐的商品ID")
+    private Integer productId;
 
     @Schema(description = "相似度得分（越高越相似）")
     private Double score;

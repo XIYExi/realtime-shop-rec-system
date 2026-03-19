@@ -1,19 +1,19 @@
 spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://127.0.0.1:3306/rec_db?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8
+    url: jdbc:mysql://192.168.31.94:3306/rec_db?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8
     username: root
-    password: 123456
+    password: Zhou_xi730428_ppwwdd
   data:
     mongodb:
-      uri: mongodb://root:123456@127.0.0.1:27017/rec_db?authSource=admin&authMechanism=SCRAM-SHA-1
+      uri: mongodb://root:123456@192.168.31.94:27017/rec_db?authSource=admin&authMechanism=SCRAM-SHA-1
     redis:
-      host: 127.0.0.1
+      host: 192.168.31.94
       port: 6379
       password:
       database: 1
   kafka:
-    bootstrap-servers: 127.0.0.1:9092
+    bootstrap-servers: 192.168.31.94:9092
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
@@ -37,17 +37,6 @@ rec:
   jwt:
     secret: rec-system-jwt-secret-key-must-be-at-least-32-bytes
     expiration: 86400000
-  # LLM 服务地址（对接 ruoyi-rag 或其他 LLM 服务）
-  llm:
-    url: http://127.0.0.1:9999
-
-# OpenFeign 超时配置
-feign:
-  client:
-    config:
-      default:
-        connect-timeout: 5000
-        read-timeout: 30000
 
 # SpringDoc OpenAPI
 springdoc:

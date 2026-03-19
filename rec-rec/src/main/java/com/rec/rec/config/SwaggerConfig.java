@@ -17,7 +17,7 @@ public class SwaggerConfig {
         return new OpenAPI()
                 .info(new Info()
                         .title("推荐算法服务 API")
-                        .description("Meeting Recommendation System - rec-rec 推荐服务接口文档")
+                        .description("Amazon Product Recommendation System - rec-rec 推荐服务接口文档")
                         .version("1.0.0")
                         .contact(new Contact()
                                 .name("rec-team")

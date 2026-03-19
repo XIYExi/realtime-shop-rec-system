@@ -16,6 +16,7 @@
         <module>rec-auth</module>
         <module>rec-gateway</module>
         <module>rec-rec</module>
+        <module>rec-spark</module>
     </modules>
 
     <properties>

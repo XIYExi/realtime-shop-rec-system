@@ -11,7 +11,7 @@
     </parent>
 
     <artifactId>rec-rec</artifactId>
-    <description>推荐算法核心服务：内容推荐、LLM统计推荐、实时流推荐</description>
+    <description>推荐算法核心服务：基于内容的离线推荐、实时流推荐</description>
 
     <dependencies>
         <!-- rec-common -->
