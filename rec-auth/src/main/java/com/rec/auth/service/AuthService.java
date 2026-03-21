@@ -30,6 +30,8 @@ public class AuthService {
      * @return 登录响应（含 token）
      */
     public LoginDTO login(LoginReq req) {
+        log.info("登录请求: username={}", req.getUsername());
+        
         // 查询用户
         SysUserDO user = sysUserMapper.selectOne(
                 new LambdaQueryWrapper<SysUserDO>()
@@ -38,13 +40,18 @@ public class AuthService {
         );
 
         if (user == null) {
+            log.warn("用户不存在: username={}", req.getUsername());
             throw new ServiceException(401, "用户名或密码错误");
         }
 
-        System.err.println(user);
-
+        log.info("查询到用户: id={}, username={}, password={}", user.getId(), user.getUsername(), user.getPassword());
+        log.info("请求密码: {}", req.getPassword());
+        
         // 校验密码
-        if (!passwordEncoder.matches(req.getPassword(), user.getPassword())) {
+        boolean matches = passwordEncoder.matches(req.getPassword(), user.getPassword());
+        log.info("密码匹配结果: {}", matches);
+        
+        if (!matches) {
             throw new ServiceException(401, "用户名或密码错误");
         }
 
