@@ -487,7 +487,7 @@ public class RecServiceImpl implements RecService {
                 .map(this::assembleProductDTO)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
-    }
+    } 
 
     /**
      * 获取所有商品分类

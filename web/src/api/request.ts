@@ -98,4 +98,14 @@ export function post<T>(url: string, data?: unknown, config?: AxiosRequestConfig
   return request.post<ApiResponse<T>>(url, data, config).then((res) => res.data.data);
 }
 
+// 封装 PUT 请求
+export function put<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
+  return request.put<ApiResponse<T>>(url, data, config).then((res) => res.data.data);
+}
+
+// 封装 DELETE 请求
+export function del<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
+  return request.delete<ApiResponse<T>>(url, config).then((res) => res.data.data);
+}
+
 export default request;

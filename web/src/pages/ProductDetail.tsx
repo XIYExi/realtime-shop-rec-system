@@ -4,6 +4,7 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { RecSection } from '@/components/rec/RecSection';
 import { ProductDTO } from '@/types';
 import { getContentRec, getProductById, trackBehavior } from '@/api/rec';
+import { addToCart } from '@/api/cart';
 import { Star, TrendingUp, Tag, ChevronLeft, ShoppingCart, Heart } from 'lucide-react';
 import { formatPrice, formatNumber, formatRating } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
@@ -204,10 +205,20 @@ export function ProductDetail() {
               {/* Actions */}
               <div className="flex gap-4 mt-auto">
                 <button
-                  onClick={() => {
-                    addNotification({ type: 'success', message: '已加入购物车' });
-                    if (user?.userId && product.id) {
-                      trackBehavior(user.userId, product.id, 'cart').catch(console.error);
+                  onClick={async () => {
+                    if (!user?.userId) {
+                      addNotification({ type: 'warning', message: '请先登录' });
+                      navigate('/login');
+                      return;
+                    }
+                    if (product.id) {
+                      try {
+                        await addToCart(user.userId, product.id, 1);
+                        addNotification({ type: 'success', message: '已加入购物车' });
+                        trackBehavior(user.userId, product.id, 'cart').catch(console.error);
+                      } catch (error) {
+                        addNotification({ type: 'error', message: '加入购物车失败' });
+                      }
                     }
                   }}
                   // 移除渐变色和圆角等AI风格

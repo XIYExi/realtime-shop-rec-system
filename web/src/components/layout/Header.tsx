@@ -60,9 +60,9 @@ export function Header({ className }: HeaderProps) {
               <Search className="w-5 h-5" />
             </button>
 
-            <button className="p-2 text-gray-600 hover:text-gray-900 transition-colors">
+            <Link to="/cart" className="p-2 text-gray-600 hover:text-gray-900 transition-colors">
               <ShoppingBag className="w-5 h-5" />
-            </button>
+            </Link>
 
             {isAuthenticated ? (
               <div className="flex items-center space-x-3">
