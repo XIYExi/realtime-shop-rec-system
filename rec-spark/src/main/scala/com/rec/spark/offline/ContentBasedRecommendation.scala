@@ -22,9 +22,9 @@ object ContentBasedRecommendation {
   // 默认配置
   val defaultConfig = Map(
     "spark.cores" -> "local[*]",
-    "mongo.uri" -> "mongodb://192.168.31.94:27017/rec_db"
+    "mongo.uri" -> "mongodb://192.168.31.94:27017/rec_db",
     "mongo.db" -> "rec_db",
-    "mysql.url" -> "jdbc:mysql://192.168.31.94:3306/rec_db"
+    "mysql.url" -> "jdbc:mysql://192.168.31.94:3306/rec_db",
     "mysql.user" -> "root",
     "mysql.password" -> "Zhou_xi730428_ppwwdd"
   )
@@ -96,6 +96,8 @@ object ContentBasedRecommendation {
    * 从MySQL加载商品数据
    */
   def loadProductsFromMySQL(spark: SparkSession, mysqlConfig: MySQLConfig) = {
+    import spark.implicits._
+    
     spark.read
       .format("jdbc")
       .option("url", mysqlConfig.url)

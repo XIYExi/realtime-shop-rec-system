@@ -1,7 +1,11 @@
 .idea
-.idea
 .trae
 .qoder
 .vscode
 
-target/
+**/target/
+
+prompt
+
+**/dist/
+**/node_modules/

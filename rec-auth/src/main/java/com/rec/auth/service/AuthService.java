@@ -41,6 +41,8 @@ public class AuthService {
             throw new ServiceException(401, "用户名或密码错误");
         }
 
+        System.err.println(user);
+
         // 校验密码
         if (!passwordEncoder.matches(req.getPassword(), user.getPassword())) {
             throw new ServiceException(401, "用户名或密码错误");

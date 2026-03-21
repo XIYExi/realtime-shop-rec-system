@@ -1,3 +1,5 @@
+我是windows环境开发，使用powershell命令行，命令需要适配
+
 使用前端技能开发前端项目，这是一个商城推荐项目，核心是推荐算法，接入amazon数据集，sql中是我的数据库表，rec-rec是核心模块，提供了api接口在API.md中。
 
 你现在需要使用react，tailwindcss，shadcn/ui，node22，pnpm仿照apple苹果商城的ui开发前端项目。

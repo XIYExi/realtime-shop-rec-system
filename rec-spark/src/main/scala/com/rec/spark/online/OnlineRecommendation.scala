@@ -27,12 +27,12 @@ object OnlineRecommendation {
   // 默认配置
   val defaultConfig = Map(
     "spark.cores" -> "local[*]",
-    "mongo.uri" -> "mongodb://192.168.31.94:27017/rec_db"
+    "mongo.uri" -> "mongodb://192.168.31.94:27017/rec_db",
     "mongo.db" -> "rec_db",
-    "kafka.brokers" -> "192.168.31.94:9092"
+    "kafka.brokers" -> "192.168.31.94:9092",
     "kafka.topic" -> "user-behavior",
     "kafka.group" -> "recommendation",
-    "redis.host" -> "192.168.31.94"
+    "redis.host" -> "192.168.31.94",
     "redis.port" -> "6379"
   )
 
@@ -169,6 +169,8 @@ object OnlineRecommendation {
     spark: SparkSession,
     mongoConfig: MongoConfig
   ): scala.collection.Map[Int, scala.collection.immutable.Map[Int, Double]] = {
+    import spark.implicits._
+    
     spark.read
       .option("uri", mongoConfig.uri)
       .option("collection", PRODUCT_REC_COLLECTION)
