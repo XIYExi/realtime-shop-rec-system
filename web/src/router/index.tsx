@@ -4,6 +4,8 @@ import { Login } from '@/pages/Login';
 import { Home } from '@/pages/Home';
 import { ProductDetail } from '@/pages/ProductDetail';
 import { Profile } from '@/pages/Profile';
+import { HotProductsPage } from '@/pages/HotProductsPage';
+import { TopRatedProductsPage } from '@/pages/TopRatedProductsPage';
 
 // 路由守卫组件
 function ProtectedRoute() {
@@ -61,12 +63,12 @@ export const router = createBrowserRouter([
         element: <Profile />,
       },
       {
-        path: '/hot',
-        element: <Home />,
+        path: '/hot-products',
+        element: <HotProductsPage />,
       },
       {
-        path: '/category',
-        element: <Home />,
+        path: '/top-rated-products',
+        element: <TopRatedProductsPage />,
       },
     ],
   },

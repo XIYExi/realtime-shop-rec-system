@@ -2,6 +2,47 @@
 @tailwind components;
 @tailwind utilities;
 
+/* 自定义滚动条样式 */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* 瀑布流列间距调整 */
+.columns-2 {
+  column-gap: 1rem;
+}
+
+.columns-3 {
+  column-gap: 1rem;
+}
+
+.columns-4 {
+  column-gap: 1rem;
+}
+
+.columns-5 {
+  column-gap: 1rem;
+}
+
+/* 加载动画 */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.animate-pulse-slow {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;

@@ -1,42 +1,53 @@
 import { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { RecSection } from '@/components/rec/RecSection';
 import { ProductDTO } from '@/types';
-import { getContentRec } from '@/api/rec';
+import { getContentRec, getProductById, trackBehavior } from '@/api/rec';
 import { Star, TrendingUp, Tag, ChevronLeft, ShoppingCart, Heart } from 'lucide-react';
 import { formatPrice, formatNumber, formatRating } from '@/lib/utils';
+import { useAuth } from '@/context/AuthContext';
+import { useNotifications } from '@/context/NotificationContext';
 
-// 模拟商品详情数据
-const mockProduct: ProductDTO = {
-  id: 1,
-  productId: 'B08N5WRWNW',
-  productTitle: 'Apple iPhone 15 Pro Max (256 GB) - 原色钛金属',
-  productRating: 4.8,
-  totalReviews: 12580,
-  purchasedLastMonth: 3420,
-  discountedPrice: 999.00,
-  originalPrice: 1099.00,
-  bestSeller: true,
-  sponsored: false,
-  hasCoupon: true,
-  productImageUrl: 'https://images.unsplash.com/photo-1696446701796-da61225697cc?w=800&q=80',
-  productCategory: '手机通讯',
-  discountPercentage: 9.1,
-  views: 50000,
-  status: 1,
-};
+
 
 export function ProductDetail() {
   const { id } = useParams<{ id: string }>();
-  const [product] = useState<ProductDTO>(mockProduct);
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { addNotification } = useNotifications();
+  const [product, setProduct] = useState<ProductDTO | null>(null);
   const [similarProducts, setSimilarProducts] = useState<ProductDTO[]>([]);
   const [loading, setLoading] = useState(true);
+  const [productLoading, setProductLoading] = useState(true);
   const [isFavorite, setIsFavorite] = useState(false);
 
   useEffect(() => {
-    const fetchSimilar = async () => {
+    const fetchData = async () => {
       if (!id) return;
+      
+      const productId = Number(id);
+
+      // 埋点：进入商品详情页
+      if (user?.userId) {
+        trackBehavior(user.userId, productId, 'click').catch(console.error);
+      }
+
+      // 获取商品详情
+      setProductLoading(true);
+      try {
+        const productData = await getProductById(Number(id));
+        setProduct(productData);
+      } catch (error) {
+        console.error('Failed to fetch product:', error);
+        // 如果获取失败，返回上一页
+        navigate(-1);
+        return;
+      } finally {
+        setProductLoading(false);
+      }
+
+      // 获取相似商品
       setLoading(true);
       try {
         const similar = await getContentRec(Number(id));
@@ -48,8 +59,40 @@ export function ProductDetail() {
       }
     };
 
-    fetchSimilar();
-  }, [id]);
+    fetchData();
+  }, [id, navigate]);
+
+  if (productLoading) {
+    return (
+      <MainLayout>
+        <div className="min-h-screen flex items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <p className="text-gray-600">正在加载商品信息...</p>
+          </div>
+        </div>
+      </MainLayout>
+    );
+  }
+
+  if (!product) {
+    return (
+      <MainLayout>
+        <div className="min-h-screen flex items-center justify-center">
+          <div className="text-center">
+            <p className="text-gray-600 mb-4">商品不存在或已被删除</p>
+            <button 
+              onClick={() => navigate(-1)}
+              // 移除圆角等AI风格
+              className="px-4 py-2 border border-blue-600 text-blue-600 hover:bg-blue-50 transition-colors"
+            >
+              返回上一页
+            </button>
+          </div>
+        </div>
+      </MainLayout>
+    );
+  }
 
   const hasDiscount = product.discountedPrice && product.originalPrice && 
     product.discountedPrice < product.originalPrice;
@@ -77,11 +120,13 @@ export function ProductDetail() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
             {/* Image */}
-            <div className="aspect-square rounded-3xl overflow-hidden bg-gray-50">
+            {/* 移除背景色、圆角等AI风格 */}
+            <div className="aspect-square overflow-hidden border border-gray-100">
               <img
                 src={product.productImageUrl}
                 alt={product.productTitle}
-                className="w-full h-full object-cover"
+                // 使用 object-contain 替代 object-cover，确保商品图片完整显示
+                className="w-full h-full object-contain"
                 onError={(e) => {
                   (e.target as HTMLImageElement).src = 'https://via.placeholder.com/800x800?text=No+Image';
                 }}
@@ -92,20 +137,21 @@ export function ProductDetail() {
             <div className="flex flex-col">
               {/* Badges */}
               <div className="flex flex-wrap gap-2 mb-4">
+                {/* 移除颜色背景和圆角等AI风格 */}
                 {product.bestSeller && (
-                  <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-orange-500 text-white">
+                  <span className="inline-flex items-center px-3 py-1 border border-gray-300 bg-white text-sm font-medium text-gray-700">
                     <TrendingUp className="w-4 h-4 mr-1" />
                     畅销商品
                   </span>
                 )}
                 {product.hasCoupon && (
-                  <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-500 text-white">
+                  <span className="inline-flex items-center px-3 py-1 border border-gray-300 bg-white text-sm font-medium text-gray-700">
                     <Tag className="w-4 h-4 mr-1" />
                     优惠券可用
                   </span>
                 )}
                 {hasDiscount && discountPercent > 0 && (
-                  <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-500 text-white">
+                  <span className="inline-flex items-center px-3 py-1 border border-gray-300 bg-white text-sm font-medium text-gray-700">
                     省 {discountPercent}%
                   </span>
                 )}
@@ -157,13 +203,32 @@ export function ProductDetail() {
 
               {/* Actions */}
               <div className="flex gap-4 mt-auto">
-                <button className="flex-1 py-4 px-6 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-xl hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
+                <button
+                  onClick={() => {
+                    addNotification({ type: 'success', message: '已加入购物车' });
+                    if (user?.userId && product.id) {
+                      trackBehavior(user.userId, product.id, 'cart').catch(console.error);
+                    }
+                  }}
+                  // 移除渐变色和圆角等AI风格
+                  className="flex-1 py-4 px-6 bg-blue-600 text-white font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center gap-2">
                   <ShoppingCart className="w-5 h-5" />
                   加入购物车
                 </button>
                 <button
-                  onClick={() => setIsFavorite(!isFavorite)}
-                  className={`p-4 rounded-xl border-2 transition-all ${
+                  onClick={() => {
+                    setIsFavorite(!isFavorite);
+                    if (!isFavorite) {
+                      addNotification({ type: 'success', message: '已收藏' });
+                      if (user?.userId && product.id) {
+                        trackBehavior(user.userId, product.id, 'favorite').catch(console.error);
+                      }
+                    } else {
+                      addNotification({ type: 'info', message: '已取消收藏' });
+                    }
+                  }}
+                  // 移除圆角
+                  className={`p-4 border-2 transition-all ${
                     isFavorite
                       ? 'border-red-500 text-red-500 bg-red-50'
                       : 'border-gray-200 text-gray-600 hover:border-gray-300'

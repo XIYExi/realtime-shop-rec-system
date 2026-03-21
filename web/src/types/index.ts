@@ -50,6 +50,7 @@ export interface UserInfo {
   userId: number;
   username: string;
   token: string;
+  role?: string;
 }
 
 // 推荐算法类型
