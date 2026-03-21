@@ -47,8 +47,16 @@ export function getTopRatedRec(page: number = 1, size: number = 10): Promise<Pro
 }
 
 // 分页获取商品
-export function getProducts(page: number = 1, size: number = 20): Promise<ProductDTO[]> {
-  return get<ProductDTO[]>(`/rec/products?page=${page}&size=${size}`);
+export function getProducts(page: number = 1, size: number = 20, category?: string, sort?: string): Promise<ProductDTO[]> {
+  let url = `/rec/products?page=${page}&size=${size}`;
+  if (category) url += `&category=${encodeURIComponent(category)}`;
+  if (sort) url += `&sort=${encodeURIComponent(sort)}`;
+  return get<ProductDTO[]>(url);
+}
+
+// 获取所有商品分类
+export function getCategories(): Promise<string[]> {
+  return get<string[]>('/rec/categories');
 }
 
 // 获取单个商品详情

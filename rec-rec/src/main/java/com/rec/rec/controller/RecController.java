@@ -189,19 +189,40 @@ public class RecController {
      *
      * @param page 页码
      * @param size 每页数量
+     * @param category 类别，可选
+     * @param sort 排序方式，可选（hot按热度，new按最新，默认按id倒序）
      * @return 商品列表
      */
     @Operation(
             summary = "分页获取商品",
-            description = "支持分页的商品列表查询"
+            description = "支持分页的商品列表查询，支持类别过滤和排序"
     )
     @GetMapping("/products")
     public R<List<ProductDTO>> getProducts(
             @Parameter(description = "页码", example = "1")
             @RequestParam(defaultValue = "1") Integer page,
             @Parameter(description = "每页数量", example = "20")
-            @RequestParam(defaultValue = "20") Integer size) {
-        List<ProductDTO> result = recService.selectProductList(page, size);
+            @RequestParam(defaultValue = "20") Integer size,
+            @Parameter(description = "类别，可选（all或空表示全部）")
+            @RequestParam(required = false) String category,
+            @Parameter(description = "排序方式，可选（hot按热度，new按最新）")
+            @RequestParam(required = false) String sort) {
+        List<ProductDTO> result = recService.selectProductList(page, size, category, sort);
+        return R.ok(result);
+    }
+
+    /**
+     * 获取所有商品分类
+     *
+     * @return 分类列表
+     */
+    @Operation(
+            summary = "获取商品分类",
+            description = "获取所有商品分类列表"
+    )
+    @GetMapping("/categories")
+    public R<List<String>> getCategories() {
+        List<String> result = recService.selectAllCategories();
         return R.ok(result);
     }
 

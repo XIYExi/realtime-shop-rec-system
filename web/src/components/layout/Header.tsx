@@ -47,7 +47,7 @@ export function Header({ className }: HeaderProps) {
               分类
             </Link>
             <Link
-              to="/hot"
+              to="/hot-products"
               className="text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors"
             >
               热门

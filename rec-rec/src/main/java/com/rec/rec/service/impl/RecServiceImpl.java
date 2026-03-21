@@ -25,6 +25,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -240,26 +241,33 @@ public class RecServiceImpl implements RecService {
                 }
             }
             
-            // 4. 精排 (Fine Ranking) - 预留位置
-            // TODO: 调用排序模型 (如 LR, GBDT, DeepFM) 对 mergedRecs 进行打分重排
-            // 目前省略，直接使用召回和归并的顺序
+            // 4. 精排 (Fine Ranking)
+            // 获取所有召回候选商品的详细信息，为精排做准备
+            List<ProductDTO> candidateProducts = batchAssembleProductDTO(mergedRecs);
             
-            // 5. 重排 (Re-ranking) - 预留位置
-            // TODO: 加入业务规则 (如：打散同类目商品、强插广告、过滤已购买商品等)
-            // 引入打散机制：随机洗牌，使得前端每次请求（如刷新、分页）时看到的推荐都有一定新鲜感
-            java.util.Collections.shuffle(mergedRecs);
+            // 构建原始召回分数映射，用于精排加权
+            Map<Long, Double> recallScoreMap = mergedRecs.stream()
+                    .collect(Collectors.toMap(
+                            rec -> rec.getProductId().longValue(),
+                            rec -> rec.getScore() != null ? rec.getScore() : 0.0,
+                            (v1, v2) -> Math.max(v1, v2)
+                    ));
+
+            // 采用启发式规则打分：结合基础召回分与商品固有属性（评分、热度、标签等）
+            candidateProducts.sort((p1, p2) -> {
+                double score1 = calculateFineRankingScore(p1, recallScoreMap.getOrDefault(p1.getId(), 0.0));
+                double score2 = calculateFineRankingScore(p2, recallScoreMap.getOrDefault(p2.getId(), 0.0));
+                return Double.compare(score2, score1); // 降序排序
+            });
+            
+            // 5. 重排 (Re-ranking) - 业务规则
+            // 采用自定义简单快速有效的策略：适度随机性(保证新鲜感) + 同类目打散(提升多样性)
+            List<ProductDTO> result = applyBusinessRuleReRanking(candidateProducts);
             
             // 限制返回数量
-            List<RecommendationDoc> finalRecs = mergedRecs.stream()
+            result = result.stream()
                     .limit(REC_LIMIT)
                     .collect(Collectors.toList());
-                    
-            List<ProductDTO> result = new java.util.ArrayList<>();
-            
-            // 将推荐的 ID 转换为详细信息
-            if (!finalRecs.isEmpty()) {
-                result = batchAssembleProductDTO(finalRecs);
-            }
             
             // 6. 如果个性化推荐数量不足，用热门推荐补齐 (TopN 兜底)
             if (result.size() < REC_LIMIT && hotRecsCandidatePool != null) {
@@ -295,6 +303,82 @@ public class RecServiceImpl implements RecService {
         }
     }
     
+    /**
+     * 精排打分：启发式加权求和
+     * 简单有效的方法：结合召回分以及商品的全局统计特征
+     */
+    private double calculateFineRankingScore(ProductDTO product, double recallScore) {
+        double score = recallScore * 10.0; // 基础召回分放大，作为基准
+        
+        // 1. 评分加成 (0-5分)
+        if (product.getProductRating() != null) {
+            score += product.getProductRating().doubleValue() * 2.0; 
+        }
+        
+        // 2. 热度加成 (对评论数取对数，平滑差异)
+        if (product.getTotalReviews() != null && product.getTotalReviews() > 0) {
+            score += Math.log10(product.getTotalReviews()) * 1.5; 
+        }
+        
+        // 3. 业务标签加成
+        if (Boolean.TRUE.equals(product.getBestSeller())) {
+            score += 3.0; // 畅销商品额外加分
+        }
+        if (Boolean.TRUE.equals(product.getHasCoupon())) {
+            score += 2.0; // 有优惠券的商品更容易转化，给予加分
+        }
+        
+        return score;
+    }
+
+    /**
+     * 业务规则重排：同类目打散 + 适度随机
+     */
+    private List<ProductDTO> applyBusinessRuleReRanking(List<ProductDTO> sortedCandidates) {
+        if (sortedCandidates == null || sortedCandidates.isEmpty()) {
+            return sortedCandidates;
+        }
+        
+        // 1. 引入适度随机性，增加新鲜感（给排名前列的商品小范围扰动）
+        java.util.Random random = new java.util.Random();
+        for (int i = 0; i < sortedCandidates.size() - 1; i++) {
+            if (random.nextDouble() < 0.2) { // 20% 概率和后一个交换
+                ProductDTO temp = sortedCandidates.get(i);
+                sortedCandidates.set(i, sortedCandidates.get(i + 1));
+                sortedCandidates.set(i + 1, temp);
+            }
+        }
+        
+        // 2. 同类目打散 (Category Diversity)
+        // 保证连续展示的商品尽量不属于同一类目
+        List<ProductDTO> result = new java.util.ArrayList<>();
+        List<ProductDTO> buffer = new java.util.ArrayList<>(sortedCandidates);
+        
+        while (!buffer.isEmpty()) {
+            if (result.isEmpty()) {
+                result.add(buffer.remove(0));
+            } else {
+                // 获取上一个商品的类目
+                String lastCategory = result.get(result.size() - 1).getProductCategory();
+                
+                // 在 buffer 中寻找前 N 个元素，找到第一个不同类目的
+                int searchWindow = Math.min(5, buffer.size()); // 在前5个候选者中寻找
+                int selectedIndex = 0; // 默认取第一个
+                
+                for (int i = 0; i < searchWindow; i++) {
+                    String cat = buffer.get(i).getProductCategory();
+                    if (cat != null && !cat.equals(lastCategory)) {
+                        selectedIndex = i;
+                        break;
+                    }
+                }
+                result.add(buffer.remove(selectedIndex));
+            }
+        }
+        
+        return result;
+    }
+
     /**
      * 批量组装商品DTO（带本地缓存优化）
      */
@@ -375,20 +459,50 @@ public class RecServiceImpl implements RecService {
      * 分页获取商品列表
      */
     @Override
-    public List<ProductDTO> selectProductList(Integer page, Integer size) {
+    public List<ProductDTO> selectProductList(Integer page, Integer size, String category, String sort) {
         if (page == null || page < 1) page = 1;
         if (size == null || size <= 0) size = DEFAULT_PAGE_SIZE;
         
         int offset = (page - 1) * size;
         QueryWrapper<ProductDO> wrapper = new QueryWrapper<>();
         wrapper.eq("status", 1)
-               .eq("del_flag", "0")
-               .orderByDesc("id")
-               .last(String.format("LIMIT %d OFFSET %d", size, offset));
+               .eq("del_flag", "0");
+               
+        if (category != null && !category.trim().isEmpty() && !"all".equalsIgnoreCase(category)) {
+            wrapper.eq("product_category", category.trim());
+        }
+
+        if ("hot".equalsIgnoreCase(sort)) {
+            wrapper.orderByDesc("views"); // 或 total_reviews
+        } else if ("new".equalsIgnoreCase(sort)) {
+            wrapper.orderByDesc("create_time");
+        } else {
+            wrapper.orderByDesc("id");
+        }
+
+        wrapper.last(String.format("LIMIT %d OFFSET %d", size, offset));
         
         List<ProductDO> products = productMapper.selectList(wrapper);
         return products.stream()
                 .map(this::assembleProductDTO)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 获取所有商品分类
+     */
+    @Override
+    public List<String> selectAllCategories() {
+        QueryWrapper<ProductDO> wrapper = new QueryWrapper<>();
+        wrapper.select("DISTINCT product_category")
+               .isNotNull("product_category")
+               .ne("product_category", "")
+               .eq("status", 1)
+               .eq("del_flag", "0");
+        List<ProductDO> products = productMapper.selectList(wrapper);
+        return products.stream()
+                .map(ProductDO::getProductCategory)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
     }

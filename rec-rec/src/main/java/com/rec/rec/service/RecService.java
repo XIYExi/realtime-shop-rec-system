@@ -51,9 +51,18 @@ public interface RecService {
      *
      * @param page 页码
      * @param size 每页数量
+     * @param category 类别，如果为空则查询所有
+     * @param sort 排序方式，例如 "hot"（按热度倒序）、"new"（按最新时间倒序）、默认按id倒序
      * @return 商品列表
      */
-    List<ProductDTO> selectProductList(Integer page, Integer size);
+    List<ProductDTO> selectProductList(Integer page, Integer size, String category, String sort);
+
+
+    /**
+     * 获取所有商品分类
+     * @return 分类列表
+     */
+    List<String> selectAllCategories();
 
     /**
      * 根据ID获取商品详情

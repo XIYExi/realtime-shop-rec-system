@@ -6,6 +6,7 @@ import { ProductDetail } from '@/pages/ProductDetail';
 import { Profile } from '@/pages/Profile';
 import { HotProductsPage } from '@/pages/HotProductsPage';
 import { TopRatedProductsPage } from '@/pages/TopRatedProductsPage';
+import { CategoryPage } from '@/pages/CategoryPage';
 
 // 路由守卫组件
 function ProtectedRoute() {
@@ -69,6 +70,10 @@ export const router = createBrowserRouter([
       {
         path: '/top-rated-products',
         element: <TopRatedProductsPage />,
+      },
+      {
+        path: '/category',
+        element: <CategoryPage />,
       },
     ],
   },

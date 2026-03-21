@@ -43,11 +43,8 @@ export function HotProductsPage() {
               返回
             </button>
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center">
-                <Flame className="w-5 h-5 text-white" />
-              </div>
               <div>
-                <h1 className="text-xl font-bold text-gray-900">热门商品</h1>
+                <h1 className="text-xl font-bold text-gray-900">热门商品 Top 100</h1>
                 <p className="text-sm text-gray-500">基于总评论数排序的全站热销商品</p>
               </div>
             </div>
