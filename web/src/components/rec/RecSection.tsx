@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { ProductDTO } from '@/types';
 import { ProductCard } from '@/components/product/ProductCard';
+import { MoreCard } from '@/components/product/MoreCard';
 import { cn } from '@/lib/utils';
 
 interface RecSectionProps {
@@ -97,7 +98,15 @@ export function RecSection({
               key={product.id}
               className="flex-shrink-0 w-[280px] md:w-[300px]"
             >
-              <ProductCard product={product} />
+              {product.id > 0 ? (
+                <ProductCard product={product} />
+              ) : (
+                <MoreCard 
+                  title={product.productTitle.includes('热门') ? '查看更多热门商品' : '查看更多好评商品'}
+                  description="发现更多精选好物"
+                  linkTo={product.productTitle.includes('热门') ? '/hot-products' : '/top-rated-products'}
+                />
+              )}
             </div>
           ))}
         </div>

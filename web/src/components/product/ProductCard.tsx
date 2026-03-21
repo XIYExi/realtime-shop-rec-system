@@ -20,18 +20,21 @@ export function ProductCard({ product, className, showBadge = true }: ProductCar
     <Link
       to={`/product/${product.id}`}
       className={cn(
-        'group block bg-white rounded-2xl overflow-hidden transition-all duration-300',
-        'hover:shadow-xl hover:scale-[1.02]',
+        // 移除AI风格：去掉bg-white、rounded-2xl、hover:shadow-xl
+        'group block overflow-hidden transition-all duration-300',
+        'hover:scale-[1.02]',
         'border border-gray-100',
         className
       )}
     >
       {/* Image Container */}
-      <div className="relative aspect-square overflow-hidden bg-gray-50">
+      {/* 移除背景色，保持干净界面 */}
+      <div className="relative aspect-square overflow-hidden">
         <img
           src={product.productImageUrl || '/placeholder-product.png'}
           alt={product.productTitle}
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+          // 使用 object-contain 确保图片完整显示，不被裁剪
+          className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-110"
           onError={(e) => {
             (e.target as HTMLImageElement).src = 'https://via.placeholder.com/400x400?text=No+Image';
           }}
@@ -40,20 +43,21 @@ export function ProductCard({ product, className, showBadge = true }: ProductCar
         {/* Badges */}
         {showBadge && (
           <div className="absolute top-3 left-3 flex flex-col gap-2">
+            {/* 移除圆角和颜色背景 */}
             {product.bestSeller && (
-              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-orange-500 text-white">
+              <span className="inline-flex items-center px-2 py-1 border border-gray-300 bg-white text-xs font-medium text-gray-700">
                 <TrendingUp className="w-3 h-3 mr-1" />
                 畅销
               </span>
             )}
             {product.hasCoupon && (
-              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-green-500 text-white">
+              <span className="inline-flex items-center px-2 py-1 border border-gray-300 bg-white text-xs font-medium text-gray-700">
                 <Tag className="w-3 h-3 mr-1" />
                 优惠券
               </span>
             )}
             {hasDiscount && discountPercent > 0 && (
-              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-red-500 text-white">
+              <span className="inline-flex items-center px-2 py-1 border border-gray-300 bg-white text-xs font-medium text-gray-700">
                 -{discountPercent}%
               </span>
             )}

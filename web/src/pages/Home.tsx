@@ -1,30 +1,48 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { RecSection } from '@/components/rec/RecSection';
+import { WaterfallGrid } from '@/components/rec/WaterfallGrid';
+import { MoreCard } from '@/components/product/MoreCard';
 import { ProductDTO } from '@/types';
-import { getStreamRec, getHotRec } from '@/api/rec';
+import { getStreamRec, getHotRec, getTopRatedRec, getProducts } from '@/api/rec';
 import { useAuth } from '@/context/AuthContext';
-import { Zap, TrendingUp, Sparkles } from 'lucide-react';
+import { useNotifications } from '@/context/NotificationContext';
+import { setNotificationHandler } from '@/api/request';
+import { Zap, TrendingUp, Sparkles, Star, Flame } from 'lucide-react';
 
 export function Home() {
   const { user } = useAuth();
+  const { addNotification } = useNotifications();
   const [streamProducts, setStreamProducts] = useState<ProductDTO[]>([]);
   const [hotProducts, setHotProducts] = useState<ProductDTO[]>([]);
+  const [topRatedProducts, setTopRatedProducts] = useState<ProductDTO[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // 设置全局通知处理器
+  useEffect(() => {
+    setNotificationHandler((message, type) => {
+      addNotification({
+        type,
+        message,
+        duration: type === 'error' ? 5000 : 3000
+      });
+    });
+  }, [addNotification]);
 
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
       try {
-        // 获取实时流推荐（首页主推荐）
-        if (user?.userId) {
-          const stream = await getStreamRec(user.userId);
-          setStreamProducts(stream);
-        }
+        // 并行获取所有数据以提高性能
+        const [streamData, hotData, topRatedData] = await Promise.all([
+          user?.userId ? getStreamRec(user.userId) : Promise.resolve([]),
+          getHotRec(),
+          getTopRatedRec(1, 10)
+        ]);
 
-        // 获取热门推荐
-        const hot = await getHotRec();
-        setHotProducts(hot);
+        setStreamProducts(streamData);
+        setHotProducts(hotData);
+        setTopRatedProducts(topRatedData);
       } catch (error) {
         console.error('Failed to fetch recommendations:', error);
       } finally {
@@ -33,6 +51,32 @@ export function Home() {
     };
 
     fetchData();
+  }, [user?.userId]);
+
+  // 为瀑布流提供数据获取函数 - 使用useCallback确保函数引用稳定
+  const fetchRecommendations = useCallback(async (page: number, size: number) => {
+    console.log(`[Home] 获取推荐数据: page=${page}, size=${size}, userId=${user?.userId}`);
+    if (user?.userId) {
+      if (page === 1) {
+        // 第一页取流推荐
+        const streamProducts = await getStreamRec(user.userId);
+        console.log(`[Home] 获取到 ${streamProducts.length} 个流推荐商品`);
+        if (streamProducts.length >= size) {
+           return streamProducts.slice(0, size);
+        } else {
+           return streamProducts;
+        }
+      } else {
+        // 第二页及以后，拉取更多热门商品作为补充，实现无上限滚动
+        const products = await getProducts(page, size); // 或者使用 getMoreHotRec
+        console.log(`[Home] 获取到 ${products.length} 个补充推荐商品`);
+        return products;
+      }
+    }
+    // 未登录情况默认返回热门商品
+    const products = await getProducts(page, size);
+    console.log(`[Home] 获取到 ${products.length} 个热门商品`);
+    return products;
   }, [user?.userId]);
 
   return (
@@ -69,23 +113,76 @@ export function Home() {
         </div>
       </section>
 
-      {/* Stream Recommendations - Main Section */}
+      {/* 第一行：热门商品 */}
       <RecSection
-        title="为您推荐"
-        description="基于您的实时行为，使用 Spark Streaming 动态计算的个性化推荐"
-        products={streamProducts}
+        title="🔥 热门商品"
+        description="全站最受欢迎的商品，基于总评论数排序"
+        products={[...hotProducts.slice(0, 9), { 
+          id: -1, 
+          productId: 'more-hot', 
+          productTitle: '查看更多热门商品', 
+          productRating: 0, 
+          totalReviews: 0, 
+          purchasedLastMonth: 0, 
+          discountedPrice: 0, 
+          originalPrice: 0, 
+          bestSeller: false, 
+          sponsored: false, 
+          hasCoupon: false, 
+          productImageUrl: '', 
+          productCategory: '', 
+          discountPercentage: 0, 
+          views: 0, 
+          status: 1 
+        }]}
         loading={loading}
         className="bg-white"
       />
 
-      {/* Hot Recommendations */}
+      {/* 第二行：好评商品 */}
       <RecSection
-        title="热门商品"
-        description="全站最受欢迎的商品，基于销量、评分和评论数综合排序"
-        products={hotProducts}
+        title="⭐ 好评商品"
+        description="用户评分最高的商品推荐"
+        products={[...topRatedProducts.slice(0, 9), { 
+          id: -2, 
+          productId: 'more-rated', 
+          productTitle: '查看更多好评商品', 
+          productRating: 0, 
+          totalReviews: 0, 
+          purchasedLastMonth: 0, 
+          discountedPrice: 0, 
+          originalPrice: 0, 
+          bestSeller: false, 
+          sponsored: false, 
+          hasCoupon: false, 
+          productImageUrl: '', 
+          productCategory: '', 
+          discountPercentage: 0, 
+          views: 0, 
+          status: 1 
+        }]}
         loading={loading}
         className="bg-gray-50"
       />
+
+      {/* 第三行：为我推荐 - 瀑布流 */}
+      <section className="py-8 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="mb-6">
+            <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+              <Zap className="w-6 h-6 text-blue-500" />
+              为你推荐
+            </h2>
+            <p className="mt-1 text-sm text-gray-500">
+              基于你的兴趣和行为，使用AI算法为你精心挑选的商品
+            </p>
+          </div>
+          <WaterfallGrid 
+            fetchFunction={fetchRecommendations}
+            className="rounded-2xl border border-gray-200"
+          />
+        </div>
+      </section>
 
       {/* Features Section */}
       <section className="py-16 bg-white">
