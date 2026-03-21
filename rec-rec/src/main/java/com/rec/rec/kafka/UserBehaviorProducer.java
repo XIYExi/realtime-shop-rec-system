@@ -4,6 +4,7 @@ import com.alibaba.fastjson2.JSON;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
@@ -29,8 +30,9 @@ public class UserBehaviorProducer {
      *
      * @param userId    用户ID
      * @param productId 商品ID
-     * @param eventType 事件类型（impression=曝光, click=点击, favorite=收藏）
+     * @param eventType 事件类型（click=点击, favorite=收藏, cart=加购物车）
      */
+    @Async
     public void sendBehaviorEvent(Long userId, Long productId, String eventType) {
         Map<String, Object> event = new HashMap<>();
         event.put("userId", userId);
