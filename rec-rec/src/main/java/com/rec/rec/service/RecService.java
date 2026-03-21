@@ -36,4 +36,45 @@ public interface RecService {
      * @return 推荐商品列表（最多 4 条）
      */
     List<ProductDTO> selectStreamRecProductList(Long userId);
+
+    /**
+     * 获取好评商品列表（按评分排序）
+     *
+     * @param page 页码
+     * @param size 每页数量
+     * @return 好评商品列表
+     */
+    List<ProductDTO> selectTopRatedProductList(Integer page, Integer size);
+
+    /**
+     * 分页获取商品列表
+     *
+     * @param page 页码
+     * @param size 每页数量
+     * @return 商品列表
+     */
+    List<ProductDTO> selectProductList(Integer page, Integer size);
+
+    /**
+     * 根据ID获取商品详情
+     *
+     * @param id 商品ID
+     * @return 商品详情
+     */
+    ProductDTO selectProductById(Long id);
+
+    /**
+     * 分页获取热门商品列表
+     *
+     * @param page 页码
+     * @param size 每页数量
+     * @return 热门商品列表
+     */
+    List<ProductDTO> selectHotRecProductListWithPagination(Integer page, Integer size);
+    
+    /**
+     * 刷新本地缓存
+     * 从Redis重新加载热门和好评商品缓存到本地内存
+     */
+    void refreshLocalCache();
 }
