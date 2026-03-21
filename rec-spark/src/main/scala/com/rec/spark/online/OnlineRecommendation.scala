@@ -1,13 +1,17 @@
 package com.rec.spark.online
 
-import com.mongodb.casbah.Imports.{MongoClient, MongoClientURI, MongoDBObject}
+import com.mongodb.client.{MongoClient, MongoClients}
+import com.mongodb.client.model.Filters
 import com.rec.spark.domain._
+import com.fasterxml.jackson.databind.ObjectMapper
 import org.apache.kafka.common.serialization.StringDeserializer
 import org.apache.spark.SparkConf
 import org.apache.spark.sql.SparkSession
 import org.apache.spark.streaming.kafka010.{ConsumerStrategies, KafkaUtils, LocationStrategies}
 import org.apache.spark.streaming.{Seconds, StreamingContext}
+import org.bson.Document
 import redis.clients.jedis.Jedis
+import scala.jdk.CollectionConverters._
 
 /**
  * 实时推荐算法 - Spark Streaming
@@ -19,9 +23,9 @@ object OnlineRecommendation {
   val PRODUCT_REC_COLLECTION = "product_rec"
   val STREAM_REC_COLLECTION = "stream_rec"
   
-  val USER_MAX_RATINGS = 20      // 用户最近评分数量
-  val MAX_CANDIDATE_PRODUCTS = 20 // 候选商品数量
-  val RECOMMENDATION_COUNT = 10   // 推荐数量
+  val USER_MAX_RATINGS = 50      // 用户最近评分数量
+  val MAX_CANDIDATE_PRODUCTS = 2000 // 候选商品数量
+  val RECOMMENDATION_COUNT = 1000   // 推荐数量
   val SIMILARITY_THRESHOLD = 0.4  // 相似度阈值
   
   // 默认配置
@@ -30,7 +34,7 @@ object OnlineRecommendation {
     "mongo.uri" -> "mongodb://192.168.31.94:27017/rec_db",
     "mongo.db" -> "rec_db",
     "kafka.brokers" -> "192.168.31.94:9092",
-    "kafka.topic" -> "user-behavior",
+    "kafka.topic" -> "rec-user-behavior",
     "kafka.group" -> "recommendation",
     "redis.host" -> "192.168.31.94",
     "redis.port" -> "6379"
@@ -64,6 +68,7 @@ object OnlineRecommendation {
     import spark.implicits._
     
     implicit val mongoConfig = MongoConfig(config("mongo.uri"), config("mongo.db"))
+    implicit val mongoClient: MongoClient = MongoClients.create(config("mongo.uri"))
     
     try {
       // 加载商品相似度矩阵（广播变量）
@@ -92,14 +97,8 @@ object OnlineRecommendation {
         ConsumerStrategies.Subscribe[String, String](Array(config("kafka.topic")), kafkaParams)
       )
       
-      // 解析评分流: userId|productId|score|timestamp
       val ratingStream = kafkaStream.map { record =>
-        val parts = record.value().split("\\|")
-        if (parts.length >= 4) {
-          (parts(0).toInt, parts(1).toInt, parts(2).toDouble, parts(3).toLong)
-        } else {
-          (0, 0, 0.0, 0L)
-        }
+        parseBehaviorEvent(record.value())
       }.filter(_._1 > 0)
       
       // 处理每个RDD
@@ -158,7 +157,37 @@ object OnlineRecommendation {
         println(s"启动失败: ${e.getMessage}")
         e.printStackTrace()
     } finally {
+      mongoClient.close()
       spark.stop()
+    }
+  }
+
+  private val objectMapper = new ObjectMapper()
+
+  def parseBehaviorEvent(value: String): (Int, Int, Double, Long) = {
+    try {
+      if (value.contains("|")) {
+        val parts = value.split("\\|")
+        if (parts.length >= 4) {
+          return (parts(0).toInt, parts(1).toInt, parts(2).toDouble, parts(3).toLong)
+        }
+        return (0, 0, 0.0, 0L)
+      }
+
+      val node = objectMapper.readTree(value)
+      val userId = node.path("userId").asInt(0)
+      val productId = node.path("productId").asInt(0)
+      val eventType = node.path("eventType").asText("")
+      val timestamp = node.path("timestamp").asLong(System.currentTimeMillis())
+      val score = eventType match {
+        case "cart" => 5.0
+        case "favorite" => 4.0
+        case "click" => 2.0
+        case _ => 0.0
+      }
+      (userId, productId, score, timestamp)
+    } catch {
+      case _: Exception => (0, 0, 0.0, 0L)
     }
   }
   
@@ -201,7 +230,7 @@ object OnlineRecommendation {
       // 从Redis列表获取评分数据
       val ratings = jedis.lrange(key, 0, num - 1)
       
-      import scala.collection.JavaConverters._
+      import scala.jdk.CollectionConverters._
       ratings.asScala
         .map { item =>
           val parts = item.split(":")
@@ -254,12 +283,23 @@ object OnlineRecommendation {
     userId: Int,
     mongoConfig: MongoConfig
   )(implicit mongoClient: MongoClient): Set[Int] = {
-    val db = mongoClient(mongoConfig.db)
-    val collection = db(MONGODB_RATING_COLLECTION)
-    
-    collection.find(MongoDBObject("userId" -> userId))
-      .map(_.get("productId").toString.toInt)
-      .toSet
+    val db = mongoClient.getDatabase(mongoConfig.db)
+    val collection = db.getCollection(MONGODB_RATING_COLLECTION)
+    val cursor = collection.find(Filters.eq("userId", userId)).iterator()
+
+    try {
+      val ratedProducts = scala.collection.mutable.Set[Int]()
+      while (cursor.hasNext) {
+        val doc = cursor.next()
+        val productId = toIntValue(doc.get("productId"))
+        if (productId > 0) {
+          ratedProducts += productId
+        }
+      }
+      ratedProducts.toSet
+    } finally {
+      cursor.close()
+    }
   }
   
   /**
@@ -335,22 +375,29 @@ object OnlineRecommendation {
     recommendations: Array[(Int, Double)],
     mongoConfig: MongoConfig
   )(implicit mongoClient: MongoClient): Unit = {
-    val db = mongoClient(mongoConfig.db)
-    val collection = db(STREAM_REC_COLLECTION)
-    
-    // 删除旧推荐
-    collection.findAndRemove(MongoDBObject("userId" -> userId))
-    
-    // 插入新推荐
+    val db = mongoClient.getDatabase(mongoConfig.db)
+    val collection = db.getCollection(STREAM_REC_COLLECTION)
+
+    collection.deleteMany(Filters.eq("userId", userId))
+
     val recsList = recommendations.map { case (pid, score) =>
-      MongoDBObject("productId" -> pid, "score" -> score)
+      new Document("productId", pid).append("score", score)
+    }.toList.asJava
+
+    val streamRecDoc = new Document("userId", userId)
+      .append("recs", recsList)
+      .append("timestamp", System.currentTimeMillis())
+    collection.insertOne(streamRecDoc)
+  }
+
+  private def toIntValue(value: Any): Int = {
+    value match {
+      case i: Int => i
+      case l: Long => l.toInt
+      case d: Double => d.toInt
+      case s: String => s.toIntOption.getOrElse(0)
+      case _ => 0
     }
-    
-    collection.insert(MongoDBObject(
-      "userId" -> userId,
-      "recs" -> recsList.toList,
-      "timestamp" -> System.currentTimeMillis()
-    ))
   }
   
   /**
@@ -388,10 +435,5 @@ object OnlineRecommendation {
       i += 1
     }
     config
-  }
-  
-  // 隐式MongoClient
-  implicit lazy val mongoClient: MongoClient = {
-    MongoClient(MongoClientURI(defaultConfig("mongo.uri")))
   }
 }

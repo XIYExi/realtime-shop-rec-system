@@ -1,0 +1,72 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: rec-spark
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 192.168.31.94:8848
+        namespace: public
+        group: DEFAULT_GROUP
+      config:
+        server-addr: 192.168.31.94:8848
+        namespace: public
+        group: DEFAULT_GROUP
+        file-extension: yml
+        import-check:
+          enabled: false
+  data:
+    mongodb:
+      uri: mongodb://root:123456@192.168.31.94:27017/rec_db?authSource=admin&authMechanism=SCRAM-SHA-1
+
+# Spark配置
+spark:
+  cores: local[*]
+  app-name: RecSparkService
+  mongo:
+    uri: mongodb://root:123456@192.168.31.94:27017/rec_db?authSource=admin&authMechanism=SCRAM-SHA-1
+    db: rec_db
+  mysql:
+    url: jdbc:mysql://192.168.31.94:3306/rec_db?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8
+    user: root
+    password: Zhou_xi730428_ppwwdd
+    driver: com.mysql.cj.jdbc.Driver
+  hadoop:
+    default-fs: hdfs://192.168.31.94:9000
+
+# 推荐算法参数配置
+rec:
+  spark:
+    als:
+      rank: 50
+      iterations: 10
+      lambda: 0.01
+    rec:
+      user-max-recommendations: 10
+      product-max-recommendations: 10
+      similarity-threshold: 0.4
+      num-features: 800
+
+# SpringDoc OpenAPI
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.rec.spark: debug
+    org.apache.spark: warn

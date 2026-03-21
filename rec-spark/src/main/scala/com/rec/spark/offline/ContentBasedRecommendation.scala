@@ -16,7 +16,7 @@ object ContentBasedRecommendation {
   
   val CONTENT_REC_COLLECTION = "content_product_rec"
   val SIMILARITY_THRESHOLD = 0.4
-  val MAX_RECOMMENDATIONS = 10
+  val MAX_RECOMMENDATIONS = 1000
   val NUM_FEATURES = 800
   
   // 默认配置

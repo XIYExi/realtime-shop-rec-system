@@ -17,8 +17,8 @@ object ALSRecommendation {
   val MONGODB_RATING_COLLECTION = "user_product_ratings"
   val USER_REC_COLLECTION = "user_rec"
   val PRODUCT_REC_COLLECTION = "product_rec"
-  val USER_MAX_RECOMMENDATIONS = 10
-  val PRODUCT_MAX_RECOMMENDATIONS = 10
+  val USER_MAX_RECOMMENDATIONS = 1000
+  val PRODUCT_MAX_RECOMMENDATIONS = 1000
   val SIMILARITY_THRESHOLD = 0.4
   
   // 默认配置
