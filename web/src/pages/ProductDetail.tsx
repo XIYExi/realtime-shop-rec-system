@@ -68,7 +68,7 @@ export function ProductDetail() {
       <MainLayout>
         <div className="min-h-screen flex items-center justify-center">
           <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <div className="animate-spin h-12 w-12 border-b-2 border-black mx-auto mb-4"></div>
             <p className="text-gray-600">正在加载商品信息...</p>
           </div>
         </div>
@@ -85,7 +85,7 @@ export function ProductDetail() {
             <button 
               onClick={() => navigate(-1)}
               // 移除圆角等AI风格
-              className="px-4 py-2 border border-blue-600 text-blue-600 hover:bg-blue-50 transition-colors"
+              className="px-4 py-2 border border-gray-900 text-black hover:bg-gray-100 transition-colors"
             >
               返回上一页
             </button>
@@ -222,7 +222,7 @@ export function ProductDetail() {
                     }
                   }}
                   // 移除渐变色和圆角等AI风格
-                  className="flex-1 py-4 px-6 bg-blue-600 text-white font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center gap-2">
+                  className="flex-1 py-4 px-6 bg-black text-white font-semibold hover:bg-black text-white transition-colors flex items-center justify-center gap-2">
                   <ShoppingCart className="w-5 h-5" />
                   加入购物车
                 </button>
@@ -239,9 +239,9 @@ export function ProductDetail() {
                     }
                   }}
                   // 移除圆角
-                  className={`p-4 border-2 transition-all ${
+                  className={`p-4 border-2 transition-colors ${
                     isFavorite
-                      ? 'border-red-500 text-red-500 bg-red-50'
+                      ? 'border-gray-900 text-gray-900'
                       : 'border-gray-200 text-gray-600 hover:border-gray-300'
                   }`}
                 >

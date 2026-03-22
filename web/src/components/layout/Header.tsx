@@ -27,7 +27,7 @@ export function Header({ className }: HeaderProps) {
         <div className="flex items-center justify-between h-14">
           {/* Logo */}
           <Link to="/" className="flex items-center space-x-2">
-            <span className="text-xl font-semibold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+            <span className="text-xl font-semibold text-black">
               Amazon Rec
             </span>
           </Link>
@@ -75,7 +75,7 @@ export function Header({ className }: HeaderProps) {
                 </Link>
                 <button
                   onClick={handleLogout}
-                  className="p-2 text-gray-600 hover:text-red-600 transition-colors"
+                  className="p-2 text-gray-600 hover:text-black transition-colors"
                   title="退出登录"
                 >
                   <LogOut className="w-5 h-5" />

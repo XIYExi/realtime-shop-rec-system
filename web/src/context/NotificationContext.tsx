@@ -68,13 +68,7 @@ function NotificationContainer({ notifications, onRemove }: NotificationContaine
       {notifications.map(notification => (
         <div
           key={notification.id}
-          className={`
-            relative p-4 rounded-lg shadow-lg max-w-sm transform transition-all duration-300
-            ${notification.type === 'success' ? 'bg-green-500 text-white' :
-              notification.type === 'error' ? 'bg-red-500 text-white' :
-              notification.type === 'warning' ? 'bg-yellow-500 text-white' :
-              'bg-blue-500 text-white'}
-          `}
+          className={`relative p-4 mb-2 max-w-sm border border-gray-200 bg-white text-black flex justify-between items-center`}
         >
           <div className="flex items-start">
             <div className="flex-1">
@@ -82,13 +76,13 @@ function NotificationContainer({ notifications, onRemove }: NotificationContaine
             </div>
             <button
               onClick={() => onRemove(notification.id)}
-              className="ml-4 text-white hover:text-gray-200 transition-colors"
+              className="ml-4 text-black hover:text-gray-600 transition-colors"
             >
               ×
             </button>
           </div>
           <div 
-            className="absolute bottom-0 left-0 h-1 bg-white bg-opacity-30 rounded-b-lg"
+            className="absolute bottom-0 left-0 h-1 w-full bg-black bg-opacity-10 origin-left"
             style={{
               animation: `shrink ${notification.duration || 3000}ms linear forwards`
             }}
@@ -97,8 +91,8 @@ function NotificationContainer({ notifications, onRemove }: NotificationContaine
       ))}
       <style>{`
         @keyframes shrink {
-          from { width: 100%; }
-          to { width: 0%; }
+          from { transform: scaleX(1); }
+          to { transform: scaleX(0); }
         }
       `}</style>
     </div>

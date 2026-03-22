@@ -76,9 +76,9 @@ export function Profile() {
           <div className="grid md:grid-cols-3 gap-6">
             {/* User Info Card */}
             <div className="md:col-span-1">
-              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+              <div className="bg-white border border-gray-100 p-6">
                 <div className="flex flex-col items-center">
-                  <div className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center mb-4">
+                  <div className="w-20 h-20 flex items-center justify-center mb-4">
                     <User className="w-10 h-10 text-white" />
                   </div>
                   <h2 className="text-xl font-semibold text-gray-900">
@@ -101,10 +101,10 @@ export function Profile() {
             {/* Settings */}
             <div className="md:col-span-2 space-y-6">
               {/* Algorithm Preference */}
-              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+              <div className="bg-white border border-gray-100 p-6">
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="p-2 rounded-lg bg-blue-50">
-                    <Settings className="w-5 h-5 text-blue-600" />
+                  <div className="p-2 bg-gray-50">
+                    <Settings className="w-5 h-5 text-black" />
                   </div>
                   <div>
                     <h3 className="text-lg font-semibold text-gray-900">
@@ -121,17 +121,17 @@ export function Profile() {
                     <button
                       key={pref.algorithm}
                       onClick={() => setPreference(pref.algorithm)}
-                      className={`w-full p-4 rounded-xl border-2 transition-all text-left ${
+                      className={`w-full p-4 border-2 transition-colors text-left ${
                         preference === pref.algorithm
-                          ? 'border-blue-500 bg-blue-50/50'
+                          ? 'border-gray-900 bg-gray-50'
                           : 'border-gray-100 hover:border-gray-200'
                       }`}
                     >
                       <div className="flex items-start gap-4">
                         <div
-                          className={`p-2 rounded-lg ${
+                          className={`p-2  ${
                             preference === pref.algorithm
-                              ? 'bg-blue-500 text-white'
+                              ? 'bg-black text-white'
                               : 'bg-gray-100 text-gray-600'
                           }`}
                         >
@@ -143,7 +143,7 @@ export function Profile() {
                               {ALGORITHM_TITLES[pref.algorithm]}
                             </h4>
                             {preference === pref.algorithm && (
-                              <Check className="w-5 h-5 text-blue-500" />
+                              <Check className="w-5 h-5 text-black" />
                             )}
                           </div>
                           <p className="text-sm text-gray-500 mt-1">
@@ -157,12 +157,12 @@ export function Profile() {
               </div>
 
               {/* Algorithm Info */}
-              <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-2xl border border-blue-100 p-6">
+              <div className="border border-gray-200 p-6">
                 <h4 className="font-medium text-gray-900 mb-2">当前算法说明</h4>
                 <p className="text-sm text-gray-600">
                   {getPreferenceDescription(preference)}
                 </p>
-                <div className="mt-4 p-3 bg-white/50 rounded-lg">
+                <div className="mt-4 p-3 bg-white/50">
                   <p className="text-xs text-gray-500">
                     提示：首页始终显示实时流推荐作为主推荐区域，您选择的偏好算法将影响其他推荐场景的排序优先级。
                   </p>
@@ -171,10 +171,10 @@ export function Profile() {
 
               {/* Spark Admin Panel - Only for admin users */}
               {user?.role === 'admin' && (
-                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <div className="bg-white border border-gray-100 p-6">
                   <div className="flex items-center gap-3 mb-6">
-                    <div className="p-2 rounded-lg bg-purple-50">
-                      <Cpu className="w-5 h-5 text-purple-600" />
+                    <div className="p-2 bg-gray-50">
+                      <Cpu className="w-5 h-5 text-black" />
                     </div>
                     <div className="flex-1">
                       <h3 className="text-lg font-semibold text-gray-900">
@@ -185,8 +185,8 @@ export function Profile() {
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Activity className={`w-4 h-4 ${sparkStatus === 'online' ? 'text-green-500' : 'text-red-500'}`} />
-                      <span className={`text-xs ${sparkStatus === 'online' ? 'text-green-600' : 'text-red-600'}`}>
+                      <Activity className={`w-4 h-4 ${sparkStatus === 'online' ? 'text-gray-900' : 'text-gray-900'}`} />
+                      <span className={`text-xs ${sparkStatus === 'online' ? 'text-black' : 'text-black'}`}>
                         {sparkStatus === 'online' ? '服务在线' : sparkStatus === 'checking' ? '检查中...' : '服务离线'}
                       </span>
                     </div>
@@ -196,7 +196,7 @@ export function Profile() {
                     <button
                       onClick={() => handleCompute('all')}
                       disabled={computing || sparkStatus !== 'online'}
-                      className="flex items-center justify-center gap-2 p-3 bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-xl font-medium hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
+                      className="flex items-center justify-center gap-2 p-3 text-white font-medium hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
                     >
                       <Play className="w-4 h-4" />
                       {computing ? '计算中...' : '完整计算'}
@@ -204,7 +204,7 @@ export function Profile() {
                     <button
                       onClick={() => handleCompute('als')}
                       disabled={computing || sparkStatus !== 'online'}
-                      className="flex items-center justify-center gap-2 p-3 bg-blue-500 text-white rounded-xl font-medium hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      className="flex items-center justify-center gap-2 p-3 bg-black text-white font-medium hover:bg-black text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                       <Zap className="w-4 h-4" />
                       {computing ? '计算中...' : 'ALS计算'}
@@ -212,7 +212,7 @@ export function Profile() {
                     <button
                       onClick={() => handleCompute('content')}
                       disabled={computing || sparkStatus !== 'online'}
-                      className="flex items-center justify-center gap-2 p-3 bg-purple-500 text-white rounded-xl font-medium hover:bg-purple-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      className="flex items-center justify-center gap-2 p-3 bg-gray-900 text-white font-medium hover:bg-black text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                       <Sparkles className="w-4 h-4" />
                       {computing ? '计算中...' : '内容计算'}
@@ -220,12 +220,12 @@ export function Profile() {
                   </div>
 
                   {computeResult && (
-                    <div className={`p-4 rounded-xl ${computeResult.success ? 'bg-green-50 border border-green-100' : 'bg-red-50 border border-red-100'}`}>
+                    <div className={`p-4  ${computeResult.success ? 'bg-gray-50 border border-gray-200' : 'bg-gray-50 border border-gray-200'}`}>
                       <div className="flex items-center gap-2 mb-2">
                         {computeResult.success ? (
-                          <Check className="w-5 h-5 text-green-500" />
+                          <Check className="w-5 h-5 text-gray-900" />
                         ) : (
-                          <span className="text-red-500">✕</span>
+                          <span className="text-gray-900">✕</span>
                         )}
                         <span className={`font-medium ${computeResult.success ? 'text-green-700' : 'text-red-700'}`}>
                           {computeResult.message}
@@ -251,18 +251,18 @@ export function Profile() {
               )}
 
               {/* Stats */}
-              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+              <div className="bg-white border border-gray-100 p-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">推荐统计</h3>
                 <div className="grid grid-cols-3 gap-4">
-                  <div className="text-center p-4 bg-gray-50 rounded-xl">
+                  <div className="text-center p-4 bg-gray-50">
                     <div className="text-2xl font-bold text-gray-900">实时</div>
                     <div className="text-xs text-gray-500 mt-1">Spark Streaming</div>
                   </div>
-                  <div className="text-center p-4 bg-gray-50 rounded-xl">
+                  <div className="text-center p-4 bg-gray-50">
                     <div className="text-2xl font-bold text-gray-900">内容</div>
                     <div className="text-xs text-gray-500 mt-1">TF-IDF 相似度</div>
                   </div>
-                  <div className="text-center p-4 bg-gray-50 rounded-xl">
+                  <div className="text-center p-4 bg-gray-50">
                     <div className="text-2xl font-bold text-gray-900">热门</div>
                     <div className="text-xs text-gray-500 mt-1">综合热度</div>
                   </div>

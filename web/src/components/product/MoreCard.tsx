@@ -15,8 +15,8 @@ export function MoreCard({ title, description, linkTo, className }: MoreCardProp
       to={linkTo}
       className={cn(
         // 移除渐变背景、圆角、阴影等AI风格，统一为极简风格
-        'group block overflow-hidden transition-all duration-300',
-        'hover:scale-[1.02] border border-gray-200 bg-white',
+        'group block overflow-hidden transition-transform duration-300 will-change-transform',
+        'hover:scale-[1.01] border border-gray-200 bg-white',
         'flex flex-col items-center justify-center p-6 text-center',
         className
       )}

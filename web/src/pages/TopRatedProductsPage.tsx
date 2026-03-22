@@ -32,23 +32,20 @@ export function TopRatedProductsPage() {
   return (
     <MainLayout>
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
+      <div className="bg-white/80 backdrop-blur-md border-b border-gray-100 sticky top-14 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center py-4">
+          <div className="flex items-center py-6">
             <button
               onClick={() => navigate(-1)}
-              className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors mr-4"
+              className="flex items-center gap-1 text-gray-900 hover:opacity-70 transition-opacity mr-6"
             >
               <ChevronLeft className="w-5 h-5" />
-              返回
+              <span className="font-medium">返回</span>
             </button>
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center">
-                <Star className="w-5 h-5 text-white fill-current" />
-              </div>
               <div>
-                <h1 className="text-xl font-bold text-gray-900">好评商品</h1>
-                <p className="text-sm text-gray-500">用户评分最高的精选商品</p>
+                <h1 className="text-3xl font-semibold text-gray-900 tracking-tight">好评商品</h1>
+                <p className="text-sm text-gray-500 mt-1">用户评分最高的精选商品</p>
               </div>
             </div>
           </div>
@@ -56,10 +53,9 @@ export function TopRatedProductsPage() {
       </div>
 
       {/* Content */}
-      <div className="flex-1">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
         <WaterfallGrid 
           fetchFunction={fetchTopRatedProducts}
-          className="h-full"
           initialPageSize={20}
         />
       </div>

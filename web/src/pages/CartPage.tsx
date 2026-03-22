@@ -148,7 +148,7 @@ export function CartPage() {
             <p className="text-gray-500 mb-4">您的购物车是空的</p>
             <button
               onClick={() => navigate('/')}
-              className="px-6 py-2 border border-blue-600 text-blue-600 hover:bg-blue-50 transition-colors"
+              className="px-6 py-2 border border-gray-900 text-black hover:bg-gray-100 transition-colors"
             >
               去购物
             </button>
@@ -169,7 +169,7 @@ export function CartPage() {
                 </div>
                 <button
                   onClick={handleClearCart}
-                  className="text-red-600 hover:text-red-800 text-sm flex items-center gap-1"
+                  className="text-black hover:text-red-800 text-sm flex items-center gap-1"
                 >
                   <Trash2 className="w-4 h-4" />
                   清空购物车
@@ -211,7 +211,7 @@ export function CartPage() {
                       <div className="flex-1 flex flex-col justify-between">
                         <div>
                           <h3 
-                            className="text-base font-medium text-gray-900 line-clamp-2 hover:text-blue-600 cursor-pointer"
+                            className="text-base font-medium text-gray-900 line-clamp-2 hover:text-black cursor-pointer"
                             onClick={() => navigate(`/product/${product?.id}`)}
                           >
                             {product?.productTitle || '未知商品'}
@@ -222,7 +222,7 @@ export function CartPage() {
                         </div>
 
                         <div className="flex items-end justify-between mt-4">
-                          <div className="text-lg font-bold text-red-600">
+                          <div className="text-lg font-bold text-black">
                             {formatPrice(price)}
                           </div>
                           
@@ -250,7 +250,7 @@ export function CartPage() {
                       <div className="flex items-start ml-4">
                         <button
                           onClick={() => handleRemoveItem(item.id)}
-                          className="text-gray-400 hover:text-red-600 p-1"
+                          className="text-gray-400 hover:text-black p-1"
                           title="移除商品"
                         >
                           <Trash2 className="w-5 h-5" />
@@ -274,13 +274,13 @@ export function CartPage() {
                 
                 <div className="flex justify-between mb-6 text-gray-900 font-bold text-xl border-t border-gray-200 pt-4">
                   <span>总计</span>
-                  <span className="text-red-600">{formatPrice(totalPrice)}</span>
+                  <span className="text-black">{formatPrice(totalPrice)}</span>
                 </div>
 
                 <button
                   onClick={handleCheckout}
                   disabled={selectedItems.size === 0 || isCheckingOut}
-                  className="w-full py-3 bg-blue-600 text-white font-medium hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
+                  className="w-full py-3 bg-black text-white font-medium hover:bg-black text-white disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
                 >
                   {isCheckingOut ? '处理中...' : '去结算'}
                 </button>

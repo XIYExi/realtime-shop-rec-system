@@ -20,10 +20,10 @@ export function ProductCard({ product, className, showBadge = true }: ProductCar
     <Link
       to={`/product/${product.id}`}
       className={cn(
-        // 移除AI风格：去掉bg-white、rounded-2xl、hover:shadow-xl
-        'group block overflow-hidden transition-all duration-300',
-        'hover:scale-[1.02]',
-        'border border-gray-100',
+        // 移除AI风格：去掉bg-white、、hover:
+        'group block overflow-hidden transition-transform duration-300 will-change-transform',
+        'hover:scale-[1.01]',
+        'border border-gray-100 bg-white',
         className
       )}
     >
@@ -34,7 +34,7 @@ export function ProductCard({ product, className, showBadge = true }: ProductCar
           src={product.productImageUrl || '/placeholder-product.png'}
           alt={product.productTitle}
           // 使用 object-contain 确保图片完整显示，不被裁剪
-          className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-110"
+          className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-110 will-change-transform"
           onError={(e) => {
             (e.target as HTMLImageElement).src = 'https://via.placeholder.com/400x400?text=No+Image';
           }}
@@ -68,14 +68,14 @@ export function ProductCard({ product, className, showBadge = true }: ProductCar
       {/* Content */}
       <div className="p-4">
         {/* Title */}
-        <h3 className="text-sm font-medium text-gray-900 line-clamp-2 min-h-[2.5rem] mb-2 group-hover:text-blue-600 transition-colors">
+        <h3 className="text-sm font-medium text-gray-900 line-clamp-2 min-h-[2.5rem] mb-2 group-hover:text-black transition-colors">
           {product.productTitle}
         </h3>
 
         {/* Rating */}
         <div className="flex items-center gap-2 mb-2">
           <div className="flex items-center">
-            <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />
+            <Star className="w-4 h-4 text-gray-900 fill-gray-900" />
             <span className="ml-1 text-sm font-medium text-gray-700">
               {formatRating(product.productRating)}
             </span>
@@ -102,7 +102,7 @@ export function ProductCard({ product, className, showBadge = true }: ProductCar
           <span>{formatNumber(product.purchasedLastMonth)} 人月购</span>
           {product.productCategory && (
             <>
-              <span className="w-1 h-1 rounded-full bg-gray-300" />
+              <span className="w-1 h-1 bg-gray-300" />
               <span className="truncate max-w-[80px]">{product.productCategory}</span>
             </>
           )}

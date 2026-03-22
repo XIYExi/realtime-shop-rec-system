@@ -38,13 +38,13 @@ export function RecSection({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <div className="h-8 w-48 bg-gray-200 rounded animate-pulse" />
-              {description && <div className="h-4 w-64 bg-gray-200 rounded mt-2 animate-pulse" />}
+              <div className="h-8 w-48 bg-gray-200 animate-pulse" />
+              {description && <div className="h-4 w-64 bg-gray-200 mt-2 animate-pulse" />}
             </div>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[...Array(4)].map((_, i) => (
-              <div key={i} className="bg-gray-100 rounded-2xl aspect-[3/4] animate-pulse" />
+              <div key={i} className="bg-gray-100 aspect-[3/4] animate-pulse" />
             ))}
           </div>
         </div>
@@ -72,14 +72,14 @@ export function RecSection({
           <div className="hidden md:flex items-center gap-2">
             <button
               onClick={() => scroll('left')}
-              className="p-2 rounded-full border border-gray-200 hover:bg-gray-50 transition-colors"
+              className="p-2 border border-gray-200 hover:bg-gray-50 transition-colors"
               aria-label="向左滚动"
             >
               <ChevronLeft className="w-5 h-5 text-gray-600" />
             </button>
             <button
               onClick={() => scroll('right')}
-              className="p-2 rounded-full border border-gray-200 hover:bg-gray-50 transition-colors"
+              className="p-2 border border-gray-200 hover:bg-gray-50 transition-colors"
               aria-label="向右滚动"
             >
               <ChevronRight className="w-5 h-5 text-gray-600" />

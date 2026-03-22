@@ -29,24 +29,24 @@ export function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 px-4">
+    <div className="min-h-screen flex items-center justify-center px-4">
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+          <h1 className="text-3xl font-bold text-black">
             Amazon Rec
           </h1>
           <p className="mt-2 text-gray-600">智能商品推荐系统</p>
         </div>
 
         {/* Login Card */}
-        <div className="bg-white rounded-3xl shadow-xl p-8">
+        <div className="bg-white p-8">
           <h2 className="text-2xl font-semibold text-gray-900 text-center mb-6">
             欢迎回来
           </h2>
 
           {error && (
-            <div className="mb-4 p-3 rounded-xl bg-red-50 text-red-600 text-sm">
+            <div className="mb-4 p-3 bg-gray-50 text-black text-sm">
               {error}
             </div>
           )}
@@ -61,7 +61,7 @@ export function Login() {
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all outline-none"
+                className="w-full px-4 py-3 border border-gray-200 focus:border-gray-900 transition-colors outline-none"
                 placeholder="请输入用户名"
                 required
               />
@@ -77,7 +77,7 @@ export function Login() {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all outline-none pr-12"
+                  className="w-full px-4 py-3 border border-gray-200 focus:border-gray-900 transition-colors outline-none pr-12"
                   placeholder="请输入密码"
                   required
                 />
@@ -99,7 +99,7 @@ export function Login() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 px-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-medium rounded-xl hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+              className="w-full py-3 px-4 text-white font-medium hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
             >
               {loading ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
@@ -110,7 +110,7 @@ export function Login() {
           </form>
 
           {/* Demo Credentials */}
-          <div className="mt-6 p-4 bg-gray-50 rounded-xl">
+          <div className="mt-6 p-4 bg-gray-50">
             <p className="text-xs text-gray-500 text-center">
               测试账号：admin / 123456
             </p>
