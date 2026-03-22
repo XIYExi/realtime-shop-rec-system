@@ -1,273 +1,200 @@
+import { useState, useEffect } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { useAuth } from '@/context/AuthContext';
-import { useRec } from '@/context/RecContext';
-import { triggerComputeAll, triggerComputeALS, triggerComputeContent, sparkHealth } from '@/api/rec';
-import { User, Settings, Zap, Sparkles, TrendingUp, Check, Cpu, Play, Activity } from 'lucide-react';
-import { RecAlgorithm } from '@/types';
-import { useState, useEffect } from 'react';
+import { getBrowseHistory, getFavorites, getPurchaseRecords, BrowseHistoryDTO, FavoriteDTO, PurchaseRecordDTO } from '@/api/userCenter';
+import { Link } from 'react-router-dom';
 
-const ALGORITHM_ICONS: Record<RecAlgorithm, React.ReactNode> = {
-  stream: <Zap className="w-5 h-5" />,
-  content: <Sparkles className="w-5 h-5" />,
-  hot: <TrendingUp className="w-5 h-5" />,
-};
-
-const ALGORITHM_TITLES: Record<RecAlgorithm, string> = {
-  stream: '实时流推荐',
-  content: '内容推荐',
-  hot: '热门推荐',
-};
+type TabType = 'history' | 'favorites' | 'purchases';
 
 export function Profile() {
   const { user } = useAuth();
-  const { preference, setPreference, preferences, getPreferenceDescription } = useRec();
-  const [sparkStatus, setSparkStatus] = useState<string>('checking');
-  const [computing, setComputing] = useState(false);
-  const [computeResult, setComputeResult] = useState<any>(null);
+  const [activeTab, setActiveTab] = useState<TabType>('history');
+  
+  const [historyList, setHistoryList] = useState<BrowseHistoryDTO[]>([]);
+  const [favoritesList, setFavoritesList] = useState<FavoriteDTO[]>([]);
+  const [purchasesList, setPurchasesList] = useState<PurchaseRecordDTO[]>([]);
+  
+  const [pageNum, setPageNum] = useState(1);
+  const [pageSize] = useState(10);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(false);
 
-  // 检查Spark服务状态
   useEffect(() => {
-    checkSparkHealth();
-  }, []);
+    if (user?.userId) {
+      setPageNum(1);
+      fetchData(activeTab, 1);
+    }
+  }, [activeTab, user?.userId]);
 
-  const checkSparkHealth = async () => {
+  const fetchData = async (tab: TabType, page: number) => {
+    if (!user?.userId) return;
+    setLoading(true);
     try {
-      await sparkHealth();
-      setSparkStatus('online');
-    } catch {
-      setSparkStatus('offline');
+      if (tab === 'history') {
+        const res = await getBrowseHistory(user.userId, page, pageSize);
+        setHistoryList(res.list || []);
+        setTotal(res.total || 0);
+      } else if (tab === 'favorites') {
+        const res = await getFavorites(user.userId, page, pageSize);
+        setFavoritesList(res.list || []);
+        setTotal(res.total || 0);
+      } else if (tab === 'purchases') {
+        const res = await getPurchaseRecords(user.userId, page, pageSize);
+        setPurchasesList(res.list || []);
+        setTotal(res.total || 0);
+      }
+    } catch (error) {
+      console.error('Failed to fetch data', error);
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleCompute = async (type: 'all' | 'als' | 'content') => {
-    setComputing(true);
-    setComputeResult(null);
-    try {
-      let result;
-      switch (type) {
-        case 'all':
-          result = await triggerComputeAll();
-          break;
-        case 'als':
-          result = await triggerComputeALS();
-          break;
-        case 'content':
-          result = await triggerComputeContent();
-          break;
-      }
-      setComputeResult(result);
-    } catch (error: any) {
-      setComputeResult({ success: false, message: error.message || '计算失败' });
-    } finally {
-      setComputing(false);
-    }
+  const handlePageChange = (newPage: number) => {
+    setPageNum(newPage);
+    fetchData(activeTab, newPage);
+  };
+
+  const totalPages = Math.ceil(total / pageSize);
+
+  const renderPagination = () => {
+    if (totalPages <= 1) return null;
+    return (
+      <div className="flex justify-center items-center mt-8 space-x-4">
+        <button
+          disabled={pageNum === 1 || loading}
+          onClick={() => handlePageChange(pageNum - 1)}
+          className="px-4 py-2 border border-black text-black disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100 transition-colors"
+        >
+          上一页
+        </button>
+        <span className="text-sm font-medium text-black">
+          {pageNum} / {totalPages}
+        </span>
+        <button
+          disabled={pageNum >= totalPages || loading}
+          onClick={() => handlePageChange(pageNum + 1)}
+          className="px-4 py-2 border border-black text-black disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100 transition-colors"
+        >
+          下一页
+        </button>
+      </div>
+    );
+  };
+
+  const renderProductItem = (item: any, type: TabType) => {
+    const product = item.product;
+    if (!product) return null;
+    
+    return (
+      <div key={item.id} className="flex border border-black p-4 mb-4 items-center bg-white hover:bg-gray-50 transition-colors">
+        <Link to={`/product/${product.id}`} className="flex-shrink-0 w-24 h-24 border border-gray-200 p-1 mr-6">
+          <img src={product.productImageUrl} alt={product.productTitle} className="w-full h-full object-contain" />
+        </Link>
+        <div className="flex-1 min-w-0">
+          <Link to={`/product/${product.id}`} className="text-lg font-bold text-black truncate block hover:underline">
+            {product.productTitle}
+          </Link>
+          <div className="mt-2 text-sm text-gray-600">
+            {type === 'history' && <p>浏览时间: {new Date(item.updateTime || item.createTime).toLocaleString()}</p>}
+            {type === 'favorites' && <p>收藏时间: {new Date(item.createTime).toLocaleString()}</p>}
+            {type === 'purchases' && (
+              <>
+                <p>购买时间: {new Date(item.createTime).toLocaleString()}</p>
+                <p>购买数量: {item.quantity}</p>
+                <p>购买单价: ${item.price}</p>
+              </>
+            )}
+          </div>
+        </div>
+        <div className="flex-shrink-0 text-right ml-4">
+          <div className="text-xl font-bold text-black">
+            ${product.discountedPrice || product.originalPrice || '0.00'}
+          </div>
+          {product.originalPrice && product.discountedPrice && product.originalPrice > product.discountedPrice && (
+            <div className="text-sm text-gray-500 line-through">
+              ${product.originalPrice}
+            </div>
+          )}
+        </div>
+      </div>
+    );
   };
 
   return (
     <MainLayout>
-      <div className="min-h-screen bg-gray-50 py-8">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="min-h-screen bg-white py-8">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900">个人中心</h1>
-            <p className="mt-2 text-gray-600">管理您的账户和推荐偏好设置</p>
+          <div className="mb-8 border-b border-black pb-4">
+            <h1 className="text-3xl font-bold text-black tracking-tight">个人中心</h1>
+            <p className="mt-2 text-gray-600">用户 ID: {user?.userId} | 用户名: {user?.username}</p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-6">
-            {/* User Info Card */}
-            <div className="md:col-span-1">
-              <div className="bg-white border border-gray-100 p-6">
-                <div className="flex flex-col items-center">
-                  <div className="w-20 h-20 flex items-center justify-center mb-4">
-                    <User className="w-10 h-10 text-white" />
-                  </div>
-                  <h2 className="text-xl font-semibold text-gray-900">
-                    {user?.username}
-                  </h2>
-                  <p className="text-sm text-gray-500 mt-1">用户 ID: {user?.userId}</p>
-                </div>
-
-                <div className="mt-6 pt-6 border-t border-gray-100">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-500">当前算法</span>
-                    <span className="font-medium text-gray-900">
-                      {ALGORITHM_TITLES[preference]}
-                    </span>
-                  </div>
-                </div>
-              </div>
+          <div className="flex flex-col md:flex-row gap-8">
+            {/* Sidebar Tabs */}
+            <div className="w-full md:w-64 flex-shrink-0">
+              <nav className="flex flex-col border border-black">
+                <button
+                  onClick={() => setActiveTab('history')}
+                  className={`px-4 py-3 text-left font-bold border-b border-black transition-colors ${
+                    activeTab === 'history' ? 'bg-black text-white' : 'bg-white text-black hover:bg-gray-100'
+                  }`}
+                >
+                  浏览记录
+                </button>
+                <button
+                  onClick={() => setActiveTab('favorites')}
+                  className={`px-4 py-3 text-left font-bold border-b border-black transition-colors ${
+                    activeTab === 'favorites' ? 'bg-black text-white' : 'bg-white text-black hover:bg-gray-100'
+                  }`}
+                >
+                  收藏商品
+                </button>
+                <button
+                  onClick={() => setActiveTab('purchases')}
+                  className={`px-4 py-3 text-left font-bold transition-colors ${
+                    activeTab === 'purchases' ? 'bg-black text-white' : 'bg-white text-black hover:bg-gray-100'
+                  }`}
+                >
+                  购买商品
+                </button>
+              </nav>
             </div>
 
-            {/* Settings */}
-            <div className="md:col-span-2 space-y-6">
-              {/* Algorithm Preference */}
-              <div className="bg-white border border-gray-100 p-6">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="p-2 bg-gray-50">
-                    <Settings className="w-5 h-5 text-black" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-semibold text-gray-900">
-                      推荐算法偏好
-                    </h3>
-                    <p className="text-sm text-gray-500">
-                      选择您偏好的推荐算法，系统将优先使用该算法为您推荐商品
-                    </p>
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  {preferences.map((pref) => (
-                    <button
-                      key={pref.algorithm}
-                      onClick={() => setPreference(pref.algorithm)}
-                      className={`w-full p-4 border-2 transition-colors text-left ${
-                        preference === pref.algorithm
-                          ? 'border-gray-900 bg-gray-50'
-                          : 'border-gray-100 hover:border-gray-200'
-                      }`}
-                    >
-                      <div className="flex items-start gap-4">
-                        <div
-                          className={`p-2  ${
-                            preference === pref.algorithm
-                              ? 'bg-black text-white'
-                              : 'bg-gray-100 text-gray-600'
-                          }`}
-                        >
-                          {ALGORITHM_ICONS[pref.algorithm]}
-                        </div>
-                        <div className="flex-1">
-                          <div className="flex items-center justify-between">
-                            <h4 className="font-medium text-gray-900">
-                              {ALGORITHM_TITLES[pref.algorithm]}
-                            </h4>
-                            {preference === pref.algorithm && (
-                              <Check className="w-5 h-5 text-black" />
-                            )}
-                          </div>
-                          <p className="text-sm text-gray-500 mt-1">
-                            {pref.description}
-                          </p>
-                        </div>
-                      </div>
-                    </button>
-                  ))}
-                </div>
+            {/* Content Area */}
+            <div className="flex-1">
+              <div className="mb-4">
+                <h2 className="text-2xl font-bold text-black border-b-2 border-black inline-block pb-1">
+                  {activeTab === 'history' && '我的浏览记录'}
+                  {activeTab === 'favorites' && '我的收藏商品'}
+                  {activeTab === 'purchases' && '我的购买商品'}
+                </h2>
               </div>
 
-              {/* Algorithm Info */}
-              <div className="border border-gray-200 p-6">
-                <h4 className="font-medium text-gray-900 mb-2">当前算法说明</h4>
-                <p className="text-sm text-gray-600">
-                  {getPreferenceDescription(preference)}
-                </p>
-                <div className="mt-4 p-3 bg-white/50">
-                  <p className="text-xs text-gray-500">
-                    提示：首页始终显示实时流推荐作为主推荐区域，您选择的偏好算法将影响其他推荐场景的排序优先级。
-                  </p>
-                </div>
-              </div>
-
-              {/* Spark Admin Panel - Only for admin users */}
-              {user?.role === 'admin' && (
-                <div className="bg-white border border-gray-100 p-6">
-                  <div className="flex items-center gap-3 mb-6">
-                    <div className="p-2 bg-gray-50">
-                      <Cpu className="w-5 h-5 text-black" />
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="text-lg font-semibold text-gray-900">
-                        Spark 推荐计算管理
-                      </h3>
-                      <p className="text-sm text-gray-500">
-                        触发离线推荐算法计算，更新推荐数据
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Activity className={`w-4 h-4 ${sparkStatus === 'online' ? 'text-gray-900' : 'text-gray-900'}`} />
-                      <span className={`text-xs ${sparkStatus === 'online' ? 'text-black' : 'text-black'}`}>
-                        {sparkStatus === 'online' ? '服务在线' : sparkStatus === 'checking' ? '检查中...' : '服务离线'}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-3 mb-4">
-                    <button
-                      onClick={() => handleCompute('all')}
-                      disabled={computing || sparkStatus !== 'online'}
-                      className="flex items-center justify-center gap-2 p-3 text-white font-medium hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
-                    >
-                      <Play className="w-4 h-4" />
-                      {computing ? '计算中...' : '完整计算'}
-                    </button>
-                    <button
-                      onClick={() => handleCompute('als')}
-                      disabled={computing || sparkStatus !== 'online'}
-                      className="flex items-center justify-center gap-2 p-3 bg-black text-white font-medium hover:bg-black text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                    >
-                      <Zap className="w-4 h-4" />
-                      {computing ? '计算中...' : 'ALS计算'}
-                    </button>
-                    <button
-                      onClick={() => handleCompute('content')}
-                      disabled={computing || sparkStatus !== 'online'}
-                      className="flex items-center justify-center gap-2 p-3 bg-gray-900 text-white font-medium hover:bg-black text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                    >
-                      <Sparkles className="w-4 h-4" />
-                      {computing ? '计算中...' : '内容计算'}
-                    </button>
-                  </div>
-
-                  {computeResult && (
-                    <div className={`p-4  ${computeResult.success ? 'bg-gray-50 border border-gray-200' : 'bg-gray-50 border border-gray-200'}`}>
-                      <div className="flex items-center gap-2 mb-2">
-                        {computeResult.success ? (
-                          <Check className="w-5 h-5 text-gray-900" />
-                        ) : (
-                          <span className="text-gray-900">✕</span>
-                        )}
-                        <span className={`font-medium ${computeResult.success ? 'text-green-700' : 'text-red-700'}`}>
-                          {computeResult.message}
-                        </span>
-                      </div>
-                      {computeResult.success && (
-                        <div className="text-sm text-gray-600 space-y-1">
-                          {computeResult.userRecCount !== undefined && computeResult.userRecCount > 0 && (
-                            <p>用户推荐: {computeResult.userRecCount} 条</p>
-                          )}
-                          {computeResult.productRecCount !== undefined && computeResult.productRecCount > 0 && (
-                            <p>商品相似度: {computeResult.productRecCount} 条</p>
-                          )}
-                          {computeResult.contentRecCount !== undefined && computeResult.contentRecCount > 0 && (
-                            <p>内容推荐: {computeResult.contentRecCount} 条</p>
-                          )}
-                          <p>耗时: {computeResult.costTime}ms</p>
-                        </div>
-                      )}
-                    </div>
+              {loading ? (
+                <div className="py-12 text-center text-gray-500 font-medium border border-gray-200">加载中...</div>
+              ) : (
+                <div>
+                  {activeTab === 'history' && historyList.length === 0 && (
+                    <div className="py-12 text-center text-gray-500 border border-gray-200">暂无浏览记录</div>
                   )}
+                  {activeTab === 'history' && historyList.map(item => renderProductItem(item, 'history'))}
+
+                  {activeTab === 'favorites' && favoritesList.length === 0 && (
+                    <div className="py-12 text-center text-gray-500 border border-gray-200">暂无收藏记录</div>
+                  )}
+                  {activeTab === 'favorites' && favoritesList.map(item => renderProductItem(item, 'favorites'))}
+
+                  {activeTab === 'purchases' && purchasesList.length === 0 && (
+                    <div className="py-12 text-center text-gray-500 border border-gray-200">暂无购买记录</div>
+                  )}
+                  {activeTab === 'purchases' && purchasesList.map(item => renderProductItem(item, 'purchases'))}
                 </div>
               )}
 
-              {/* Stats */}
-              <div className="bg-white border border-gray-100 p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">推荐统计</h3>
-                <div className="grid grid-cols-3 gap-4">
-                  <div className="text-center p-4 bg-gray-50">
-                    <div className="text-2xl font-bold text-gray-900">实时</div>
-                    <div className="text-xs text-gray-500 mt-1">Spark Streaming</div>
-                  </div>
-                  <div className="text-center p-4 bg-gray-50">
-                    <div className="text-2xl font-bold text-gray-900">内容</div>
-                    <div className="text-xs text-gray-500 mt-1">TF-IDF 相似度</div>
-                  </div>
-                  <div className="text-center p-4 bg-gray-50">
-                    <div className="text-2xl font-bold text-gray-900">热门</div>
-                    <div className="text-xs text-gray-500 mt-1">综合热度</div>
-                  </div>
-                </div>
-              </div>
+              {/* Pagination */}
+              {!loading && renderPagination()}
             </div>
           </div>
         </div>

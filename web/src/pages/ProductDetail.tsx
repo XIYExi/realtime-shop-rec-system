@@ -5,6 +5,7 @@ import { RecSection } from '@/components/rec/RecSection';
 import { ProductDTO } from '@/types';
 import { getContentRec, getProductById, trackBehavior } from '@/api/rec';
 import { addToCart } from '@/api/cart';
+import { addBrowseHistory, addFavorite, removeFavorite, checkFavorite } from '@/api/userCenter';
 import { Star, TrendingUp, Tag, ChevronLeft, ShoppingCart, Heart } from 'lucide-react';
 import { formatPrice, formatNumber, formatRating } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
@@ -32,6 +33,12 @@ export function ProductDetail() {
       // 埋点：进入商品详情页
       if (user?.userId) {
         trackBehavior(user.userId, productId, 'click').catch(console.error);
+        addBrowseHistory(user.userId, productId).catch(console.error);
+        
+        // 检查是否已收藏
+        checkFavorite(user.userId, productId).then(res => {
+          setIsFavorite(res);
+        }).catch(console.error);
       }
 
       // 获取商品详情
@@ -228,14 +235,28 @@ export function ProductDetail() {
                 </button>
                 <button
                   onClick={() => {
-                    setIsFavorite(!isFavorite);
-                    if (!isFavorite) {
-                      addNotification({ type: 'success', message: '已收藏' });
-                      if (user?.userId && product.id) {
-                        trackBehavior(user.userId, product.id, 'favorite').catch(console.error);
+                    if (!user?.userId) {
+                      addNotification({ type: 'warning', message: '请先登录' });
+                      navigate('/login');
+                      return;
+                    }
+                    if (product.id) {
+                      if (!isFavorite) {
+                        addFavorite(user.userId, product.id).then(() => {
+                          setIsFavorite(true);
+                          addNotification({ type: 'success', message: '已收藏' });
+                          trackBehavior(user.userId, product.id, 'favorite').catch(console.error);
+                        }).catch(() => {
+                          addNotification({ type: 'error', message: '收藏失败' });
+                        });
+                      } else {
+                        removeFavorite(user.userId, product.id).then(() => {
+                          setIsFavorite(false);
+                          addNotification({ type: 'info', message: '已取消收藏' });
+                        }).catch(() => {
+                          addNotification({ type: 'error', message: '取消收藏失败' });
+                        });
                       }
-                    } else {
-                      addNotification({ type: 'info', message: '已取消收藏' });
                     }
                   }}
                   // 移除圆角
