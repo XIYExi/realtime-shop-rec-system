@@ -91,7 +91,7 @@ export function Profile() {
         <Link to={`/product/${product.id}`} className="flex-shrink-0 w-24 h-24 border border-gray-200 p-1 mr-6">
           <img src={product.productImageUrl} alt={product.productTitle} className="w-full h-full object-contain" />
         </Link>
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-0 overflow-hidden">
           <Link to={`/product/${product.id}`} className="text-lg font-bold text-black truncate block hover:underline">
             {product.productTitle}
           </Link>
